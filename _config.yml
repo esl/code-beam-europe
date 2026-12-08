@@ -52,6 +52,11 @@ collections:
     output: true
 
 defaults:
+  # Keep the Decap CMS admin page out of sitemap.xml (it is noindex)
+  - scope:
+      path: "admin"
+    values:
+      sitemap: false
   - scope:
       path: ""
       type: "participants"
