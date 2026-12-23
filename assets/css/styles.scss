@@ -30,3 +30,13 @@
 @import "_owl-carousel";
 @import "_font-7-stroke";
 @import "_flaticon-social-icons";
+
+// ---- Responsive fixes (phones, TVs, dark mode) ----
+// Large screens / TVs: scale the whole layout instead of leaving 16px text on a 4K display
+@media (min-width: 2200px) { html { zoom: 1.5; } }
+@media (min-width: 3000px) { html { zoom: 2; } }
+// Buttons must never be wider than the screen (a too-wide button makes phones zoom the page out)
+.btn-outline { max-width: 100%; box-sizing: border-box; white-space: normal !important; }
+@media (max-width: 480px) { .btn-outline { padding: .5em 1.2em; letter-spacing: .08em; } }
+// Visible close button on dark modals, also on hover
+.modal .close:hover, .modal .close:focus { color: #fff; }

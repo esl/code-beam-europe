@@ -1,0 +1,70 @@
+{% comment %}
+  Waiting list button + popup (GetResponse).
+  Usage, right after {% include navigation.html %} in _layouts/default.html:
+    {% include waitlist.html form_id="c692b2c8-ba80-463a-ad33-edc5cf03b630" %}
+  Optional: label="Join the waiting list"  accent="#e32dfd"  accent_text="#000"
+  Needs the GetResponse analytics snippet already present in head.html (it is on all sites).
+{% endcomment %}
+{% assign wl_label = include.label | default: "Join the waiting list" %}
+{% assign wl_accent = include.accent | default: "#e32dfd" %}
+{% assign wl_accent_text = include.accent_text | default: "#000000" %}
+
+<button type="button" class="wl-btn" id="wlOpen" aria-haspopup="dialog" aria-controls="wlDialog">{{ wl_label }}</button>
+
+<dialog class="wl-dialog" id="wlDialog" aria-labelledby="wlTitle">
+  <div class="wl-card">
+    <button type="button" class="wl-close" id="wlClose" aria-label="Close">&times;</button>
+    <h2 class="wl-title" id="wlTitle">{{ wl_label }}</h2>
+    <p class="wl-text">Be the first to hear about tickets, early bird prices and the programme.</p>
+    <div class="wl-form" id="wlForm" data-form-id="{{ include.form_id }}"></div>
+  </div>
+</dialog>
+
+<style>
+  :root { --wl-accent: {{ wl_accent }}; --wl-accent-text: {{ wl_accent_text }};
+          --wl-bg: #ffffff; --wl-fg: #14101a; --wl-muted: #55505e; --wl-line: #d9d5e0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --wl-bg: #14101a; --wl-fg: #ffffff; --wl-muted: #c9c3d3; --wl-line: #3a3345; }
+  }
+  .wl-btn { position: fixed; top: 12px; right: 16px; z-index: 10000; cursor: pointer;
+    font: 700 0.95rem/1.2 "Montserrat","Lato",system-ui,sans-serif; padding: .7em 1.2em;
+    border: 2px solid var(--wl-accent); border-radius: 999px;
+    background: var(--wl-accent); color: var(--wl-accent-text); }
+  .wl-btn:hover { filter: brightness(1.1); }
+  .wl-btn:focus-visible, .wl-close:focus-visible { outline: 3px solid #ffd400; outline-offset: 2px; }
+  @media (max-width: 1112px) { .wl-btn { top: auto; bottom: 14px; right: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.45); } }
+  @media (min-width: 2200px) { .wl-btn { font-size: 1.3rem; top: 24px; right: 32px; } }
+  .wl-dialog { border: 0; padding: 0; background: transparent; color: var(--wl-fg);
+    width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: visible; }
+  .wl-dialog::backdrop { background: rgba(0,0,0,.65); }
+  .wl-card { position: relative; background: var(--wl-bg); color: var(--wl-fg); border: 1px solid var(--wl-line);
+    border-radius: 14px; padding: 28px 24px 24px; max-height: calc(100dvh - 24px); overflow-y: auto; text-align: left; }
+  .wl-title { margin: 0 36px 8px 0; font: 800 1.5rem/1.2 "Montserrat","Lato",system-ui,sans-serif; color: var(--wl-fg); }
+  .wl-text { margin: 0 0 16px; color: var(--wl-muted); font-size: 1rem; line-height: 1.5; }
+  .wl-close { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; border: 0; background: none;
+    color: var(--wl-fg); font-size: 2rem; line-height: 1; cursor: pointer; }
+  .wl-form { color-scheme: light; }
+  @media (min-width: 2200px) { .wl-dialog { width: 680px; } .wl-title { font-size: 2rem; } .wl-text { font-size: 1.25rem; } }
+</style>
+
+<script>
+(function () {
+  var dlg = document.getElementById('wlDialog'), box = document.getElementById('wlForm');
+  var loaded = false;
+  function open() {
+    if (!loaded) {
+      var f = document.createElement('getresponse-form');
+      f.setAttribute('form-id', box.dataset.formId); f.setAttribute('e', '0');
+      box.appendChild(f); loaded = true;
+    }
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function close() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+  dlg.addEventListener('close', function () { document.documentElement.style.overflow = ''; });
+  document.getElementById('wlOpen').addEventListener('click', open);
+  document.getElementById('wlClose').addEventListener('click', close);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+  if (location.hash === '#waiting-list') open();
+})();
+</script>
